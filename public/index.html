@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Insumos Médicos</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+    <script src="app.js" defer></script>
+</head>
+<body>
+  
+    <section id="login">
+    <h2>Iniciar sesión</h2>
+    <form id="formLogin">
+        <label for="correoLogin">Correo electrónico</label>
+        <input type="email" id="correoLogin" name="correo" required>
+
+        <label for="passwordLogin">Contraseña</label>
+        <input type="password" id="passwordLogin" name="password" required>
+
+        <button type="submit">Entrar</button>
+        <p id="mensajeLogin"></p>
+    </form>
+</section>
+
+<div id="aplicacion" hidden>
+<header>
+ 
+    <h1>Inventario de Insumos Médicos</h1>
+    <p>Sistema de gestión y control de inventario</p>
+    <button type="button" id="btnCerrarSesion">Cerrar sesión</button>
+</header>
+
+<nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#inventario">Inventario</a>
+    <a href="#registro">Registrar insumo</a>
+    <a href="#movimientos">Movimientos</a>
+    <a href="#proveedores">Proveedores</a>
+    <a href="#archivos">Archivos</a>
+    <a href="#reportes">Reportes</a>
+</nav>
+
+<main id="inicio">
+
+    <h2>Panel principal</h2>
+    <p>Bienvenido al sistema de inventario médico.</p>
+
+    <section class="resumen">
+        <div class="tarjeta">
+            <h3>Total de insumos</h3>
+            <p id="totalInsumos">0</p>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Stock bajo</h3>
+            <p id="stockBajo">0</p>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Proveedores</h3>
+            <p id="totalProveedores">0</p>
+        </div>
+    </section>
+
+    <section id="registro">
+        <h2 id="tituloFormulario">Registrar nuevo insumo</h2>
+
+        <form id="formInsumo">
+
+            <input type="hidden" id="idInsumo">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="codigo">Código *</label>
+                    <input type="text" id="codigo" required>
+                </div>
+
+                <div>
+                    <label for="nombre">Nombre del insumo *</label>
+                    <input type="text" id="nombre" required>
+                </div>
+
+                <div>
+                    <label for="id_categoria">Categoría *</label>
+                    <select id="id_categoria" required>
+                        <option value="">Seleccionar categoría</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="id_proveedor">Proveedor</label>
+                    <select id="id_proveedor">
+                        <option value="">Sin proveedor</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="cantidad">Cantidad disponible *</label>
+                    <input type="number" id="cantidad" min="0" step="1" required>
+                </div>
+
+                <div>
+                    <label for="stock_minimo">Stock mínimo *</label>
+                    <input type="number" id="stock_minimo" min="0" step="1" value="5" required>
+                </div>
+
+                <div>
+                    <label for="unidad_medida">Unidad de medida *</label>
+                    <select id="unidad_medida" required>
+                        <option value="">Seleccionar unidad</option>
+                        <option value="Pieza">Pieza</option>
+                        <option value="Caja">Caja</option>
+                        <option value="Paquete">Paquete</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Mililitro">Mililitro</option>
+                        <option value="Par">Par</option>
+                        <option value="Rollo">Rollo</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="fecha_caducidad">Fecha de caducidad</label>
+                    <input type="date" id="fecha_caducidad">
+                </div>
+
+                <div class="campo-completo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" rows="3"></textarea>
+                </div>
+
+            </div>
+
+            <div class="acciones-formulario">
+                <button type="submit" id="btnGuardar">
+                    Guardar insumo
+                </button>
+
+                <button type="reset" class="btn-secundario">
+                    Limpiar
+                </button>
+
+                <button type="button" id="btnCancelar" class="btn-secundario">
+                    Cancelar edición
+                </button>
+            </div>
+
+            <p id="mensajeFormulario" role="status"></p>
+
+        </form>
+    </section>
+
+    <section id="inventario">
+
+        <h2>Inventario de insumos</h2>
+
+        <input
+            type="text"
+            id="buscarInsumo"
+            placeholder="Buscar por código o nombre..."
+        >
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Proveedor</th>
+                        <th>Existencias</th>
+                        <th>Unidad</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaInsumos">
+                    <tr>
+                        <td colspan="8">Cargando inventario...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+   
+<section id="movimientos">
+
+    <h2>Movimientos de inventario</h2>
+
+    <h3>Registrar entrada o salida</h3>
+
+    <form id="formMovimiento">
+
+        <label for="movimientoInsumo">Seleccionar insumo *</label>
+        <select id="movimientoInsumo" required>
+            <option value="">Seleccionar insumo</option>
+        </select>
+
+        <label for="tipoMovimiento">Tipo de movimiento *</label>
+        <select id="tipoMovimiento" required>
+            <option value="">Seleccionar tipo</option>
+            <option value="entrada">Entrada</option>
+            <option value="salida">Salida</option>
+        </select>
+
+        <label for="cantidadMovimiento">Cantidad *</label>
+        <input type="number" id="cantidadMovimiento"
+               min="1" step="1" required>
+
+        <label for="observacionesMovimiento">Observaciones</label>
+        <textarea id="observacionesMovimiento" rows="3"></textarea>
+
+        <button type="submit">Registrar movimiento</button>
+
+        <p id="mensajeMovimiento" role="status"></p>
+
+    </form>
+
+    <h3>Historial de movimientos</h3>
+
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Código</th>
+                    <th>Insumo</th>
+                    <th>Tipo</th>
+                    <th>Cantidad</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaMovimientos">
+                <tr>
+                    <td colspan="6">Cargando movimientos...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<section id="proveedores">
+<h2>Proveedores registrados (<span id="totalProveedores">0</span>)</h2>
+<div id="listaProveedores"></div>
+</section>
+<section id="archivos">
+    <h2>Archivos PDF y Excel</h2>
+
+    <form id="formArchivo">
+        <label for="archivo">Seleccionar archivo:</label>
+        <input
+            type="file"
+            id="archivo"
+            name="archivo"
+            accept=".pdf,.xls,.xlsx"
+            required
+        >
+        <button type="submit">Subir archivo</button>
+        <p id="mensajeArchivo"></p>
+    </form>
+
+    <h3>Archivos guardados</h3>
+    <ul id="listaArchivos"></ul>
+</section>
+<section id="reportes">
+    <h2>Reporte de inventario</h2>
+    <p>Existencias y alertas de stock mínimo</p>
+
+    <div id="resumenReporte"></div>
+
+    <button type="button" id="btnGenerarReporte">
+        Generar reporte
+    </button>
+    <button type="button" id="btnImprimirReporte">
+        Imprimir reporte
+    </button>
+
+    <p id="mensajeReporte"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Insumo</th>
+                <th>Categoría</th>
+                <th>Existencias</th>
+                <th>Stock mínimo</th>
+                <th>Unidad</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoReporte">
+            <tr><td colspan="7">Presiona “Generar reporte”.</td></tr>
+        </tbody>
+    </table>
+</section>
+</main>
+
+<footer>
+    <p>Sistema de Inventario de Insumos Médicos</p>
+</footer>
+
+</div>
+</body>
+</html>
